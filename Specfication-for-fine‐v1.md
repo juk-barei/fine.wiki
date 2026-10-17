@@ -1,4 +1,4 @@
-# Barei On-Chain — Tron USDT laundering screener
+# FINE — Tron USDT laundering screener
 
 ## Problem Statement
 
