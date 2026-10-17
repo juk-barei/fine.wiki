@@ -157,6 +157,6 @@ Deterministic feature functions (structural features in particular) additionally
 
 **Prerequisites before the first ticket.** Fork the template into this repository and run its init step; merge `AGENTS.md` rather than replacing it; capture TronGrid, Tronscan and R2 credentials through the wizard script; create the five triage labels on the tracker before the first card is pasted.
 
-**Boundary contract.** The analytics pair owns the feature and score semantics; the web pair owns the API and client; the feature and score table schemas are frozen in a ticket both pairs accept before either writes code, because the API reads Postgres directly and no runtime contract will catch a mismatch.
+**Boundary contract.** DPA owns the feature and score semantics; WA owns the API and client; the feature and score table schemas are frozen in a ticket both pairs accept before either writes code, because the API reads Postgres directly and no runtime contract will catch a mismatch.
 
 **Provenance discipline.** Every label carries a source URL and a date, and every dossier carries the limitations its score relies on. If a number in the report cannot be traced to a source or a run, it does not go in the report.
