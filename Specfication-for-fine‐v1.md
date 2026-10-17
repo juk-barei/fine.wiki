@@ -83,7 +83,7 @@ A self-hosted tool over Tron USDT that ingests a bounded slice of TRC-20 transfe
 
 ## Implementation Decisions
 
-**Base.** The repo is a fork of `ts-fullstack-template` (npm workspaces, `apps/client`, `apps/server`, `packages/contracts`, plus `pipeline/` at the root), which fixes the stack: NestJS 12 + Fastify + Mercurius GraphQL + Drizzle + Effect + better-auth on the server, React 19 + Vite + TanStack Router/Query/Form on the client, PostgreSQL 17, vitest on both. See ADR-0020 and ADR-0021.
+**Base.** The repo is a fork of `ts-fullstack-template` (npm workspaces, `apps/client`, `apps/server`, `packages/contracts`, plus `pipeline/` at the root), which fixes the stack: NestJS 12 + Fastify + Mercurius GraphQL + Drizzle + Effect + better-auth on the server, React 19 + Vite + TanStack Router/Query/Form on the client, PostgreSQL 17, vitest on both.
 
 **API surface.** GraphQL for all data operations; REST only for binary responses (dossier PDF, bulk archive) and health. Request and response shapes live in `packages/contracts` as zod schemas and are consumed by both apps — no wire shape is duplicated in either app. Errors carry a `code` from contracts and are localised by code, never by message.
 
@@ -91,19 +91,19 @@ A self-hosted tool over Tron USDT that ingests a bounded slice of TRC-20 transfe
 
 **Purity rule.** Structural feature computation is pure and deterministic, returns `Result<T, DomainError>`, and imports neither Nest, Drizzle, Effect nor anything performing I/O. All effects live at the service boundary and expose `Effect.Effect<A, E, never>`.
 
-**Score semantics.** Three bands from two configurable score thresholds (low < 0.4, moderate 0.4–0.7, high ≥ 0.7); the rule-count threshold (default 4) escalates the band and can never lower it. `confidence` is a three-level evidence-sufficiency grade computed from window coverage, hop depth actually reached and held-out support for the score region; `p_laundering` is the calibrated probability and is displayed separately, never labelled "confidence" (ADR-0005, ADR-0006).
+**Score semantics.** Three bands from two configurable score thresholds (low < 0.4, moderate 0.4–0.7, high ≥ 0.7); the rule-count threshold (default 4) escalates the band and can never lower it. `confidence` is a three-level evidence-sufficiency grade computed from window coverage, hop depth actually reached and held-out support for the score region; `p_laundering` is the calibrated probability and is displayed separately, never labelled "confidence".
 
 **Features.** Structural: transaction count, frequency, burstiness, inflow/outflow ratio, unique counterparties, fan-in, fan-out, median and maximum transfer size, pass-through ratio, peel-chain score, consolidation score, round-amount ratio, account-age proxy, TRX-balance-to-USDT-volume ratio, sequential-forwarding count, zero-TRX-balance flag. Intelligence: direct exposure, indirect exposure, and the R1–R6 rule outputs — each carrying source and date. Every feature row is versioned.
 
-**Indirect exposure.** The share of a wallet's outflow reaching a labelled address within three hops, counting each originating transfer once; one implementation serves both the feature and the trace overlay. The divergence from the vendors' unbounded definition is recorded and surfaced as a limitation (ADR-0007).
+**Indirect exposure.** The share of a wallet's outflow reaching a labelled address within three hops, counting each originating transfer once; one implementation serves both the feature and the trace overlay. The divergence from the vendors' unbounded definition is recorded and surfaced as a limitation.
 
-**Model.** Logistic regression (L2/elastic net) over structural features plus the six rule outputs as binary features; per-wallet attribution as `coefficient × standardised value`. Trained and evaluated by a batch pipeline run, artifact and training configuration versioned. Evaluation is grouped K-fold cross-validation by connected component, stratified by label tier and time, with leave-one-positive-out as a diagnostic; the six-rule baseline and the two model variants (with and without rule features) are compared inside the same protocol (ADR-0008, ADR-0023).
+**Model.** Logistic regression (L2/elastic net) over structural features plus the six rule outputs as binary features; per-wallet attribution as `coefficient × standardised value`. Trained and evaluated by a batch pipeline run, artifact and training configuration versioned. Evaluation is grouped K-fold cross-validation by connected component, stratified by label tier and time, with leave-one-positive-out as a diagnostic; the six-rule baseline and the two model variants (with and without rule features) are compared inside the same protocol.
 
-**Labels and tiers.** Three tiers with precedence (OFAC SDN > Tether freeze > seizure/attribution), each row versioned with source and date. Tier 1 is 53 OFAC Tron addresses plus the Bitrace-documented Huione address; Tier 2 is all currently blacklisted addresses, replayed from the contract's own events; Tier 3 is the NBCTF set. Metrics are reported per tier; the headline numbers are computed on Tier 1 (ADR-0012, ADR-0022).
+**Labels and tiers.** Three tiers with precedence (OFAC SDN > Tether freeze > seizure/attribution), each row versioned with source and date. Tier 1 is 53 OFAC Tron addresses plus the Bitrace-documented Huione address; Tier 2 is all currently blacklisted addresses, replayed from the contract's own events; Tier 3 is the NBCTF set. Metrics are reported per tier; the headline numbers are computed on Tier 1.
 
-**Ingest.** Frozen set of sources: TronGrid V1 (primary), Tronscan (fallback 1), with request budgets measured in requests, exponential backoff, key rotation, and live decoding of rate limits rather than hard-coded constants. Seeds are the two address-bearing label sets only; other labels count when they land inside the slice. Initial expansion is depth 2 from seeds, capped at 25,000 wallets, value-prioritised. Raw responses are written to R2 as immutable checksummed objects; the built dataset is also stored there and the seed step pulls it rather than re-ingesting (ADR-0003, ADR-0004, ADR-0013, ADR-0014, ADR-0015).
+**Ingest.** Frozen set of sources: TronGrid V1 (primary), Tronscan (fallback 1), with request budgets measured in requests, exponential backoff, key rotation, and live decoding of rate limits rather than hard-coded constants. Seeds are the two address-bearing label sets only; other labels count when they land inside the slice. Initial expansion is depth 2 from seeds, capped at 25,000 wallets, value-prioritised. Raw responses are written to R2 as immutable checksummed objects; the built dataset is also stored there and the seed step pulls it rather than re-ingesting.
 
-**On-demand expansion.** A pasted address outside the index triggers a depth-2 ingest of its neighbourhood, budgeted at 2,000 wallets and 500 transfer pages, value-prioritised, sharing the request budget and backoff path with the batch ingest. Truncation is reported through the coverage counter, never silently (ADR-0024).
+**On-demand expansion.** A pasted address outside the index triggers a depth-2 ingest of its neighbourhood, budgeted at 2,000 wallets and 500 transfer pages, value-prioritised, sharing the request budget and backoff path with the batch ingest. Truncation is reported through the coverage counter, never silently.
 
 **Schema.** Tables: `wallets`, `transfers`, `labels`, `features`, `scores`, `traces`, `decisions`, `ingestion_runs`, `user_settings`, plus better-auth's own tables. Addresses are stored normalised to lowercase hex without `0x` and displayed as base58; USDT amounts are exact numerics with six decimals; `transfers` is indexed on from, to and timestamp; the decision log has `UPDATE` and `DELETE` revoked at the database level.
 
@@ -111,13 +111,13 @@ A self-hosted tool over Tron USDT that ingests a bounded slice of TRC-20 transfe
 
 **Auth and RBAC.** better-auth sessions with the template's `resource:action` permission model as the single source of truth for both server guards and client navigation filtering. Two roles, `admin` and `user`; the application's resources (`wallet`, `trace`, `dossier`, `decision`, `label`, `settings`, `admin`) are granted to `user` for the investigative actions, and admin-only for metrics, user management and global settings.
 
-**Dossiers.** Assembled server-side and rendered to PDF through headless Chromium reusing the client's graph renderer, in a separate compose service from the API so the API image stays lean and one browser instance is reused. The graph image therefore matches the screen exactly (ADR-0011).
+**Dossiers.** Assembled server-side and rendered to PDF through headless Chromium reusing the client's graph renderer, in a separate compose service from the API so the API image stays lean and one browser instance is reused. The graph image therefore matches the screen exactly.
 
 **Settings.** Per-user rows for the two score thresholds, the rule-count threshold and the indirect-exposure threshold; changes are appended to a log with actor and timestamp.
 
-**Client.** Dashboard, add/screen modal, subgraph view, feature and score panels, why-this-score panel, decision actions, dossier export, settings panel and admin page, built from the template's component library; the `km` locale is kept and only demo surfaces are translated, while Khmer data round-trips everywhere (ADR-0026).
+**Client.** Dashboard, add/screen modal, subgraph view, feature and score panels, why-this-score panel, decision actions, dossier export, settings panel and admin page, built from the template's component library; the `km` locale is kept and only demo surfaces are translated, while Khmer data round-trips everywhere.
 
-**Deployment.** The template's Compose stack (nginx, client, server, Postgres, dossier renderer, pipeline) on one machine, with the seed step pulling from R2 (ADR-0025).
+**Deployment.** The template's Compose stack (nginx, client, server, Postgres, dossier renderer, pipeline) on one machine, with the seed step pulling from R2.
 
 ## Testing Decisions
 
@@ -140,15 +140,15 @@ Deterministic feature functions (structural features in particular) additionally
 
 ## Out of Scope
 
-- The two Nice-priority requirements: the timeline slider on the subgraph and the LLM-generated dossier summary (ADR-0017).
-- Full Khmer localisation; only UTF-8 robustness and demo-surface translation (ADR-0026).
-- A global or near-global USDT-Tron index and its bulk backfill; recorded as future work with measured costs (ADR-0027).
-- The SQD Portal fallback as a working ingest path — its free tiers cannot carry the volume, so it stays documented and gated (ADR-0027).
+- The two Nice-priority requirements: the timeline slider on the subgraph and the LLM-generated dossier summary.
+- Full Khmer localisation; only UTF-8 robustness and demo-surface translation.
+- A global or near-global USDT-Tron index and its bulk backfill; recorded as future work with measured costs.
+- The SQD Portal fallback as a working ingest path — its free tiers cannot carry the volume, so it stays documented and gated.
 - Entity resolution and clustering beyond labels; co-spend heuristics do not apply to an account-based chain, and manual alias tables are the stated limit.
 - Chains other than Tron, tokens other than USDT, bridges and cross-chain tracing.
 - Real-time monitoring, alerting, KYT, case management, regulator reporting, multi-tenancy, billing, mobile.
 - Paid data APIs, and paid label vendors (Elliptic, Chainalysis, TRM) — none publish machine-readable Tron attribution at any price this project can pay.
-- Production-grade security: no TLS, no hardened deployment (ADR-0025).
+- Production-grade security: no TLS, no hardened deployment.
 - Deep learning and custom-trained language models.
 
 ## Further Notes
@@ -157,6 +157,6 @@ Deterministic feature functions (structural features in particular) additionally
 
 **Prerequisites before the first ticket.** Fork the template into this repository and run its init step; merge `AGENTS.md` rather than replacing it; capture TronGrid, Tronscan and R2 credentials through the wizard script; create the five triage labels on the tracker before the first card is pasted.
 
-**Boundary contract.** The analytics pair owns the feature and score semantics; the web pair owns the API and client; the feature and score table schemas are frozen in a ticket both pairs accept before either writes code, because the API reads Postgres directly and no runtime contract will catch a mismatch (ADR-0016).
+**Boundary contract.** The analytics pair owns the feature and score semantics; the web pair owns the API and client; the feature and score table schemas are frozen in a ticket both pairs accept before either writes code, because the API reads Postgres directly and no runtime contract will catch a mismatch.
 
 **Provenance discipline.** Every label carries a source URL and a date, and every dossier carries the limitations its score relies on. If a number in the report cannot be traced to a source or a run, it does not go in the report.
