@@ -21,7 +21,7 @@ A self-hosted tool over Tron USDT that ingests a bounded slice of TRC-20 transfe
 3. As an investigator, I want admin surfaces hidden from me, so that I cannot reach metrics or user management by accident.
 4. As any signed-in user, I want navigation to hide what I am not permitted to do, so that I never hit a dead end that looks like a bug.
 5. As a guest user , I want to be able to use the system functionality quick and no need to save history usage. 
-6  As a guest user , I want to be able to create an account too when i decide i need more functionality.
+6. As a guest user , I want to be able to create an account too when i decide i need more functionality.
 
 **Dashboard**
 
