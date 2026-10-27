@@ -10,7 +10,7 @@ A self-hosted tool over Tron USDT that ingests a bounded slice of TRC-20 transfe
 
 ## User Stories
 
-** Type of User Account **
+**Type of User Account**
  - Guest account
  - Login Account
 
