@@ -10,76 +10,82 @@ A self-hosted tool over Tron USDT that ingests a bounded slice of TRC-20 transfe
 
 ## User Stories
 
+** Type of User Account **
+ - Guest account
+ - Login Account
+
 **Access and roles**
 
 1. As a compliance officer, I want to sign in with a seeded account, so that my work is attributable to me.
 2. As an admin, I want to manage users and their roles, so that access follows responsibility.
 3. As an investigator, I want admin surfaces hidden from me, so that I cannot reach metrics or user management by accident.
 4. As any signed-in user, I want navigation to hide what I am not permitted to do, so that I never hit a dead end that looks like a bug.
+5. As a guest user , I want to be able to use the system functionality quick and no need to save history usage 
+6  As a guest user , I want to be able to create an account too when i decide i need more functionality
 
 **Dashboard**
 
-5. As an investigator, I want a dashboard of the wallets I have already analysed — address, score, band, confidence, label tier, decision status, last analysed — so that I can resume work across sessions.
-6. As an investigator, I want to filter that list by decision status, so that I can pick up what is still open.
-7. As an investigator, I want to sort by score and by confidence, so that I can work the riskiest first.
-8. As a compliance officer, I want the list to respect my own thresholds, so that "high risk" means what my risk appetite says it means.
+1. As an investigator, I want a dashboard of the wallets I have already analysed — address, score, band, confidence, label tier, decision status, last analysed — so that I can resume work across sessions.
+2. As an investigator, I want to filter that list by decision status, so that I can pick up what is still open.
+3. As an investigator, I want to sort by score and by confidence, so that I can work the riskiest first.
+4. As a compliance officer, I want the list to respect my own thresholds, so that "high risk" means what my risk appetite says it means.
 
 **Adding and screening an address**
 
-9. As an investigator, I want to paste a Tron address with a date range, so that the tool builds a network around it.
-10. As an investigator, I want an invalid address rejected with a clear message, so that I do not waste a run on a typo or a fabricated address.
-11. As an investigator, I want an address outside the current index to trigger an on-demand ingest rather than a refusal, so that the tool can screen the address I was actually handed.
-12. As an investigator, I want to see the coverage counter for a screened address, so that I know how much of its neighbourhood was actually loaded before I trust a clean result.
-13. As an investigator, I want to choose hop depth (1–4, default 3) and a minimum transfer value, so that dust does not clutter the graph I am reading.
-14. As an investigator, I want the interface to tell me when a trace was truncated at the node cap, so that I never mistake a partial trace for the whole picture.
+1. As an investigator, I want to paste a Tron address with a date range, so that the tool builds a network around it.
+2. As an investigator, I want an invalid address rejected with a clear message, so that I do not waste a run on a typo or a fabricated address.
+3. As an investigator, I want an address outside the current index to trigger an on-demand ingest rather than a refusal, so that the tool can screen the address I was actually handed.
+4. As an investigator, I want to see the coverage counter for a screened address, so that I know how much of its neighbourhood was actually loaded before I trust a clean result.
+5. As an investigator, I want to choose hop depth (1–5, default 3) and a minimum transfer value, so that dust does not clutter the graph I am reading.
+6. As an investigator, I want the interface to tell me when a trace was truncated at the node cap, so that I never mistake a partial trace for the whole picture.
 
 **Reading the graph**
 
-15. As an investigator, I want an interactive graph of the network, so that I can see the shape of the layering before reading any feature.
-16. As an investigator, I want to click a node and see its features and score, so that I can move from shape to evidence.
-17. As an investigator, I want to click an edge and see the transaction hash, value and timestamp, so that every visual claim is traceable to a transfer.
-18. As an investigator, I want sanctioned and frozen addresses highlighted distinctly from ordinary nodes, so that the network's anchors are visible at a glance.
-19. As an investigator, I want intermediary wallets flagged as pass-through, peel-chain or consolidation, so that shell layers are distinguishable from real counterparties.
-20. As an investigator, I want indirect exposure paths shown as a highlighted overlay, so that I can see how funds reached a labelled address rather than only that they did.
-21. As an investigator, I want each highlight to name the rule or feature that produced it, so that I can defend the emphasis I am looking at.
-22. As an investigator, I want infrastructure wallets marked rather than hidden, so that the cash-out end of a flow is visible while I know not to treat it as a target.
-23. As an investigator, I want the limits of exposure detection stated on the graph itself when a path runs deeper than the feature can see, so that the visual and the dossier agree.
+1. As an investigator, I want an interactive graph of the network, so that I can see the shape of the layering before reading any feature.
+2. As an investigator, I want to click a node and see its features and score, so that I can move from shape to evidence.
+3. As an investigator, I want to click an edge and see the transaction hash, value and timestamp, so that every visual claim is traceable to a transfer.
+4. As an investigator, I want sanctioned and frozen addresses highlighted distinctly from ordinary nodes, so that the network's anchors are visible at a glance.
+5. As an investigator, I want intermediary wallets flagged as pass-through, peel-chain or consolidation, so that shell layers are distinguishable from real counterparties.
+6. As an investigator, I want indirect exposure paths shown as a highlighted overlay, so that I can see how funds reached a labelled address rather than only that they did.
+7. As an investigator, I want each highlight to name the rule or feature that produced it, so that I can defend the emphasis I am looking at.
+8. As an investigator, I want infrastructure wallets marked rather than hidden, so that the cash-out end of a flow is visible while I know not to treat it as a target.
+9. As an investigator, I want the limits of exposure detection stated on the graph itself when a path runs deeper than the feature can see, so that the visual and the dossier agree.
 
 **Judging a wallet**
 
-24. As an investigator, I want the feature panel split into structural and intelligence features, so that I can tell deterministic graph facts from claims that depend on external attribution.
-25. As an investigator, I want a score panel showing the score, the band, the calibrated probability and the confidence, so that I can distinguish how risky the model thinks a wallet is from how well the evidence covers it.
-26. As an investigator, I want the six rules listed with their triggered status, so that I can see what the hand-tuned baseline thinks independently of the model.
-27. As an investigator, I want a "why this score" panel with the top contributing features, their values and their weights, so that I can justify a decision to someone else.
-28. As an investigator, I want every labelled wallet to show its label tier with source and date, so that I know whether I am looking at a sanction, a freeze or a foreign seizure.
-29. As an investigator, I want known limitations listed against a wallet, so that I never present a bounded result as a general one.
+1. As an investigator, I want the feature panel split into structural and intelligence features, so that I can tell deterministic graph facts from claims that depend on external attribution.
+2. As an investigator, I want a score panel showing the score, the band, the calibrated probability and the confidence, so that I can distinguish how risky the model thinks a wallet is from how well the evidence covers it.
+3. As an investigator, I want the six rules listed with their triggered status, so that I can see what the hand-tuned baseline thinks independently of the model.
+4. As an investigator, I want a "why this score" panel with the top contributing features, their values and their weights, so that I can justify a decision to someone else.
+5. As an investigator, I want every labelled wallet to show its label tier with source and date, so that I know whether I am looking at a sanction, a freeze or a foreign seizure.
+6. As an investigator, I want known limitations listed against a wallet, so that I never present a bounded result as a general one.
 
 **Deciding and exporting**
 
-30. As an investigator, I want to flag a wallet as suspicious, so that my judgement is on the record.
-31. As an investigator, I want to clear a wallet as a false positive with a rationale of at least ten characters, so that a clearance explains itself later.
-32. As an investigator, I want decisions recorded append-only with actor, timestamp and rationale, so that the log is evidence rather than state.
-33. As an investigator, I want to export a single dossier as a PDF, so that I can share a self-contained case file.
-34. As an investigator, I want that dossier to include the score, band, confidence, both feature tables, the graph image, intermediaries, labelled nodes encountered, indirect exposure paths, transaction hashes, the decision, the model version and the known limitations, so that nothing decisive lives only in the UI.
-35. As an investigator, I want to export every dossier in my current filter as one archive, so that I can hand over a batch without clicking through them.
-36. As an investigator, I want the dossier's plain-language summary generated from a template, so that two exports of the same wallet say the same thing.
+1. As an investigator, I want to flag a wallet as suspicious, so that my judgement is on the record.
+2. As an investigator, I want to clear a wallet as a false positive with a rationale of at least ten characters, so that a clearance explains itself later.
+3. As an investigator, I want decisions recorded append-only with actor, timestamp and rationale, so that the log is evidence rather than state.
+4. As an investigator, I want to export a single dossier as a PDF, so that I can share a self-contained case file.
+5. As an investigator, I want that dossier to include the score, band, confidence, both feature tables, the graph image, intermediaries, labelled nodes encountered, indirect exposure paths, transaction hashes, the decision, the model version and the known limitations, so that nothing decisive lives only in the UI.
+6. As an investigator, I want to export every dossier in my current filter as one archive, so that I can hand over a batch without clicking through them.
+7. As an investigator, I want the dossier's plain-language summary generated from a template, so that two exports of the same wallet say the same thing.
 
 **Configuration**
 
-37. As an investigator, I want to set my own score thresholds and rule-count threshold, so that the tool matches my risk appetite.
-38. As a compliance officer, I want my own settings separate from the investigator's, so that a clearance-heavy investigation workflow does not loosen my screening.
-39. As a compliance officer, I want settings changes logged, so that a threshold change is auditable.
+1. As an investigator, I want to set my own score thresholds and rule-count threshold, so that the tool matches my risk appetite.
+2. As a compliance officer, I want my own settings separate from the investigator's, so that a clearance-heavy investigation workflow does not loosen my screening.
+3. As a compliance officer, I want settings changes logged, so that a threshold change is auditable.
 
 **Operating the system**
 
-40. As a developer, I want a page showing ingestion runs with status, rows, duration and source used, so that I can tell whether the data is current.
-41. As a developer, I want API latency percentiles and the slowest database queries, so that I can find the bottleneck before a demo does.
-42. As a developer, I want model scoring runs with their version and duration, so that I can tie a score to the artifact that produced it.
-43. As a developer, I want the source-rotation log, so that throttling and fallbacks are visible rather than mysterious.
-44. As a developer, I want the index's size and coverage reported, so that on-demand growth is observable.
-45. As a developer, I want the daily ingest to append new transfers and land raw responses in object storage, so that the graph stays current without anyone re-running a full ingest.
-46. As a developer, I want one command to bring up the stack and seed it, so that a new pair is productive on day one.
-47. As a Khmer-speaking analyst, I want Khmer text to survive ingest, storage, the API and the PDF unchanged, so that entity names and rationales are never mangled.
+1. As a developer, I want a page showing ingestion runs with status, rows, duration and source used, so that I can tell whether the data is current.
+2. As a developer, I want API latency percentiles and the slowest database queries, so that I can find the bottleneck before a demo does.
+3. As a developer, I want model scoring runs with their version and duration, so that I can tie a score to the artifact that produced it.
+4. As a developer, I want the source-rotation log, so that throttling and fallbacks are visible rather than mysterious.
+5. As a developer, I want the index's size and coverage reported, so that on-demand growth is observable.
+6. As a developer, I want the daily ingest to append new transfers and land raw responses in object storage, so that the graph stays current without anyone re-running a full ingest.
+7. As a developer, I want one command to bring up the stack and seed it, so that a new pair is productive on day one.
+8. As a Khmer-speaking analyst, I want Khmer text to survive ingest, storage, the API and the PDF unchanged, so that entity names and rationales are never mangled.
 
 ## Implementation Decisions
 
